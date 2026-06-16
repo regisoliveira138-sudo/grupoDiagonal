@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo Diagonal — Monitoramento de Almoxarifados</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --laranja: #D87309;
+    --laranja-hover: #B85F00;
+    --laranja-light: #FEF3E2;
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #F8F7F3;
+    --border: rgba(0,0,0,0.10);
+    --border-md: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #6B6A66;
+    --text3: #9E9D99;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --green: #3B6D11;
+    --green-bg: #EAF3DE;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A1A18; --surface: #242422; --surface2: #2C2C2A;
+      --border: rgba(255,255,255,0.09); --border-md: rgba(255,255,255,0.16);
+      --text: #F0EFE9; --text2: #9E9D99; --text3: #6B6A66;
+      --laranja-light: #2C1E06; --green-bg: #0F2206; --amber-bg: #211206; --red-bg: #1E0808;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+  .hidden { display: none !important; }
+  .page { max-width: 680px; margin: 0 auto; padding: 1rem; }
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .metric-card { background: var(--surface2); border-radius: var(--radius); padding: 1rem; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .12s, transform .08s; white-space: nowrap; font-family: inherit; }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--laranja); border-color: var(--laranja); color: #fff; }
+  .btn-primary:hover { background: var(--laranja-hover); }
+  .btn-full { width: 100%; justify-content: center; }
+  input[type=text], input[type=password], input[type=date], select, textarea { border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; background: var(--surface); color: var(--text); width: 100%; font-family: inherit; transition: outline .1s; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--laranja); outline-offset: 1px; }
+  textarea { resize: vertical; }
+  label.field-label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 100px; font-size: 11px; font-weight: 500; }
+  .badge-ok { background: var(--green-bg); color: var(--green); }
+  .badge-alerta { background: var(--amber-bg); color: var(--amber); }
+  .badge-critico { background: var(--red-bg); color: var(--red); }
+  .badge-none { background: var(--surface2); color: var(--text2); }
+  .star { font-size: 20px; cursor: pointer; color: var(--border-md); line-height: 1; transition: color .1s; }
+  .star.on { color: var(--laranja); }
+  .star:hover { color: var(--laranja); }
+  .progress-bar { height: 5px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  .tabs { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1.25rem; gap: 2px; overflow-x: auto; }
+  .tab { padding: 9px 14px; border: none; background: transparent; color: var(--text2); cursor: pointer; font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: color .12s, border-color .12s; white-space: nowrap; font-family: inherit; }
+  .tab.active { color: var(--laranja); border-bottom-color: var(--laranja); font-weight: 500; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 38px; height: 38px; background: var(--laranja); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; flex-shrink: 0; }
+  .obra-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; cursor: pointer; transition: background .12s; border-left: 3px solid var(--border-md); }
+  .obra-item:hover { background: var(--surface2); }
+  .obra-item.ok { border-left-color: #63C520; }
+  .obra-item.alerta { border-left-color: #EF9F27; }
+  .obra-item.critico { border-left-color: #E24B4A; }
+  .obra-item.sem { border-left-color: var(--laranja); }
+  .photo-drop { border: 1.5px dashed var(--border-md); border-radius: var(--radius-lg); padding: 2rem; text-align: center; cursor: pointer; transition: border-color .12s, background .12s; }
+  .photo-drop:hover { border-color: var(--laranja); background: var(--laranja-light); }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 1rem; }
+  .photo-item { position: relative; border-radius: var(--radius); overflow: hidden; border: 0.5px solid var(--border); }
+  .photo-item img { width: 100%; height: 90px; object-fit: cover; display: block; }
+  .photo-caption { font-size: 10px; color: var(--text2); padding: 3px 6px; background: var(--surface2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .photo-del { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.55); color: #fff; border: none; border-radius: 5px; padding: 2px 6px; cursor: pointer; font-size: 11px; display: flex; align-items: center; }
+  .ai-box { background: var(--amber-bg); border: 0.5px solid #FAC775; border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .ai-box-title { font-size: 12px; font-weight: 600; color: var(--amber); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .ai-box p { font-size: 13px; line-height: 1.65; }
+  @media (prefers-color-scheme: dark) { .ai-box p { color: #F0C070; } }
+  .notif { position: fixed; top: 16px; right: 16px; background: var(--green); color: #fff; padding: 10px 18px; border-radius: var(--radius-lg); font-size: 13px; z-index: 999; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); animation: slideIn .2s ease; }
+  .notif.erro { background: var(--red); }
+  @keyframes slideIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: var(--bg); }
+  .login-box { width: 100%; max-width: 360px; }
+  .login-logo { text-align: center; margin-bottom: 2rem; }
+  .login-icon { width: 60px; height: 60px; background: var(--laranja); border-radius: var(--radius-lg); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+  .rel-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .rel-table td { padding: 5px 0; }
+  .rel-table td:last-child { text-align: right; }
+  .loading-dot::after { content: '.'; animation: dots 1.2s steps(3, end) infinite; }
+  @keyframes dots { 0%,100%{content:'.'}33%{content:'..'}66%{content:'...'} }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text2); background: var(--surface2); padding: 2px 8px; border-radius: 100px; }
+  /* Histórico */
+  .visita-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: .9rem 1.1rem; cursor: pointer; transition: background .12s; border-left: 3px solid var(--laranja); }
+  .visita-card:hover { background: var(--surface2); }
+  .visita-card.ok { border-left-color: #63C520; }
+  .visita-card.alerta { border-left-color: #EF9F27; }
+  .visita-card.critico { border-left-color: #E24B4A; }
+  .mes-header { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; padding: .5rem 0 .4rem; border-bottom: 0.5px solid var(--border); margin-bottom: .6rem; }
+  .semana-label { font-size: 11px; color: var(--text3); margin: .8rem 0 .4rem; }
+  .dia-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--laranja); color: #fff; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const ANTHROPIC_API_KEY = '';
+
+const GESTORES = [
+  { usuario: 'regis',       senha: 'Gestao@2025', nome: 'Regis',       papel: 'Gestor Geral' },
+  { usuario: 'coordenador', senha: 'Obras@2025',  nome: 'Coordenador', papel: 'Coordenador de Obras' },
+];
+
+let OBRAS = [
+  { id: 1, nome: 'Obra Aldeota — Edifício Torre Sul',         cidade: 'Fortaleza', almox: 'Carlos Mendes'  },
+  { id: 2, nome: 'Obra Messejana — Residencial Parque Verde', cidade: 'Fortaleza', almox: 'João Saraiva'   },
+  { id: 3, nome: 'Obra Parangaba — Galpão Industrial',        cidade: 'Fortaleza', almox: 'Fábio Lima'     },
+  { id: 4, nome: 'Obra Caucaia — Centro Logístico',           cidade: 'Caucaia',   almox: 'Marcos Freitas' },
+];
+
+const CRITERIOS = ['Organização', 'Segurança', 'Limpeza', 'Controle de Estoque', 'Sinalização'];
+
+const DIAS_SEMANA = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ── ESTADO ────────────────────────────────────────────────────────────────────
+// visitas: [ { id, obraId, data (ISO), diaSemana, avaliacao:{}, obs:'', aiAnalise:'', qtdFotos } ]
+let estado = {
+  tela: 'login',
+  user: null,
+  obraAtiva: null,
+  visitaAtiva: null,       // id da visita em edição
+  visitas: [],             // histórico completo
+  fotos: {},               // { visitaId: [{url,nome,data}] }
+  filtroHistorico: 'data', // 'data' | 'obra'
+};
+
+// ── INDEXEDDB ─────────────────────────────────────────────────────────────────
+let db = null;
+function abrirDB() {
+  return new Promise((resolve, reject) => {
+    if (db) return resolve(db);
+    const req = indexedDB.open('GrupoDiagonal', 2);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'key' });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+async function salvarFotosDB(visitaId, fotos) {
+  try { const d = await abrirDB(); d.transaction('fotos','readwrite').objectStore('fotos').put({ key: 'v_'+visitaId, fotos }); } catch(e) {}
+}
+async function carregarFotosDB(visitaId) {
+  try {
+    const d = await abrirDB();
+    return new Promise(res => {
+      const r = d.transaction('fotos','readonly').objectStore('fotos').get('v_'+visitaId);
+      r.onsuccess = () => res(r.result?.fotos || []);
+      r.onerror = () => res([]);
+    });
+  } catch(e) { return []; }
+}
+async function deletarFotosDB(visitaId) {
+  try { const d = await abrirDB(); d.transaction('fotos','readwrite').objectStore('fotos').delete('v_'+visitaId); } catch(e) {}
+}
+
+// ── PERSISTÊNCIA ──────────────────────────────────────────────────────────────
+function salvarEstado() {
+  try {
+    localStorage.setItem('gd_v3', JSON.stringify({ visitas: estado.visitas, obras: OBRAS }));
+  } catch(e) {}
+}
+async function carregarEstado() {
+  try {
+    const s = JSON.parse(localStorage.getItem('gd_v3') || '{}');
+    if (s.visitas) estado.visitas = s.visitas;
+    if (s.obras)   OBRAS = s.obras;
+    await abrirDB();
+    for (const v of estado.visitas) {
+      estado.fotos[v.id] = await carregarFotosDB(v.id);
+    }
+  } catch(e) {}
+}
+
+carregarEstado().then(() => render());
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function gerarId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+function dataISO() { return new Date().toISOString().slice(0,10); }
+
+function formatarData(iso) {
+  const [a,m,d] = iso.split('-');
+  return `${d}/${m}/${a}`;
+}
+
+function diaSemanaDeISO(iso) {
+  // Usando UTC para evitar problema de fuso
+  const [a,m,d] = iso.split('-').map(Number);
+  return DIAS_SEMANA[new Date(a, m-1, d).getDay()];
+}
+
+function mesAnoDeISO(iso) {
+  const [a,m] = iso.split('-');
+  return `${MESES[parseInt(m)-1]} ${a}`;
+}
+
+function calcNotaAv(av) {
+  const vals = CRITERIOS.map(c => av[c]).filter(v => v > 0);
+  if (!vals.length) return null;
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+function statusNota(nota) {
+  if (nota === null) return 'sem';
+  if (nota >= 4) return 'ok';
+  if (nota >= 2.5) return 'alerta';
+  return 'critico';
+}
+
+function badgeStatus(st) {
+  if (st==='ok')      return '<span class="badge badge-ok"><i class="ti ti-check" style="font-size:10px"></i> Regular</span>';
+  if (st==='alerta')  return '<span class="badge badge-alerta"><i class="ti ti-alert-triangle" style="font-size:10px"></i> Atenção</span>';
+  if (st==='critico') return '<span class="badge badge-critico"><i class="ti ti-alert-circle" style="font-size:10px"></i> Crítico</span>';
+  return '<span class="badge badge-none">Sem avaliação</span>';
+}
+
+function notif(msg, tipo='ok') {
+  const n = document.createElement('div');
+  n.className = 'notif' + (tipo==='erro' ? ' erro' : '');
+  n.innerHTML = `<i class="ti ti-${tipo==='ok'?'check':'alert-circle'}"></i> ${msg}`;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 3000);
+}
+
+function agora() {
+  return new Date().toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+// Retorna a visita mais recente de cada obra (para o dashboard)
+function ultimaVisitaPorObra(obraId) {
+  return estado.visitas.filter(v => v.obraId === obraId).sort((a,b) => b.data.localeCompare(a.data))[0] || null;
+}
+
+// ── RENDER PRINCIPAL ──────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  if (estado.tela === 'login')     return renderLogin(app);
+  if (estado.tela === 'dashboard') return renderDashboard(app);
+  if (estado.tela === 'visita')    return renderVisita(app);
+  if (estado.tela === 'historico') return renderHistorico(app);
+  if (estado.tela === 'config')    return renderConfig(app);
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function renderLogin(app) {
+  app.innerHTML = `
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-icon"><i class="ti ti-building-warehouse" style="font-size:28px;color:#fff"></i></div>
+        <h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Grupo Diagonal</h1>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px">Monitoramento de almoxarifados em obras</p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div><label class="field-label">Usuário</label><input type="text" id="usr" placeholder="seu usuário" autocomplete="username"></div>
+        <div><label class="field-label">Senha</label><input type="password" id="pwd" placeholder="••••••••" autocomplete="current-password"></div>
+        <div id="login-erro" class="hidden" style="font-size:12px;color:var(--red);padding:4px 0"><i class="ti ti-alert-circle"></i> Usuário ou senha incorretos.</div>
+        <button class="btn btn-primary btn-full" onclick="tentarLogin()" style="padding:11px;font-size:14px"><i class="ti ti-lock-open"></i> Entrar no sistema</button>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:1rem"><i class="ti ti-shield-check"></i> Acesso exclusivo — equipe de gestão de obras</p>
+    </div>
+  </div>`;
+  document.getElementById('pwd').addEventListener('keydown', e => { if(e.key==='Enter') tentarLogin(); });
+  document.getElementById('usr').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('pwd').focus(); });
+}
+
+function tentarLogin() {
+  const u = document.getElementById('usr').value.trim().toLowerCase();
+  const p = document.getElementById('pwd').value;
+  const g = GESTORES.find(x => x.usuario===u && x.senha===p);
+  if (g) { estado.user = g; estado.tela = 'dashboard'; render(); }
+  else { document.getElementById('login-erro').classList.remove('hidden'); document.getElementById('pwd').value=''; document.getElementById('pwd').focus(); }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(app) {
+  const totalFotos = Object.values(estado.fotos).reduce((a,v) => a+(v?.length||0), 0);
+  const totalVisitas = estado.visitas.length;
+  const criticas = OBRAS.filter(o => { const v=ultimaVisitaPorObra(o.id); if(!v) return false; const n=calcNotaAv(v.avaliacao||{}); return n!==null&&n<2.5; }).length;
+  const notasGerais = OBRAS.map(o => { const v=ultimaVisitaPorObra(o.id); return v?calcNotaAv(v.avaliacao||{}):null; }).filter(n=>n!==null);
+  const mediaGeral = notasGerais.length ? notasGerais.reduce((a,b)=>a+b,0)/notasGerais.length : null;
+
+  app.innerHTML = `
+  <div class="page">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon"><i class="ti ti-building-warehouse"></i></div>
+        <div>
+          <div style="font-size:16px;font-weight:600">Grupo Diagonal</div>
+          <div style="font-size:11px;color:var(--text2)">Olá, ${estado.user.nome} — ${estado.user.papel}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick="estado.tela='historico';render()" title="Histórico de visitas"><i class="ti ti-calendar"></i> Histórico</button>
+        <button class="btn" onclick="estado.tela='config';render()"><i class="ti ti-settings"></i></button>
+        <button class="btn" onclick="logout()"><i class="ti ti-logout"></i></button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem">
+      <div class="metric-card">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px"><i class="ti ti-building"></i> Obras</div>
+        <div style="font-size:24px;font-weight:600">${OBRAS.length}</div>
+      </div>
+      <div class="metric-card">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px"><i class="ti ti-calendar-check"></i> Visitas</div>
+        <div style="font-size:24px;font-weight:600">${totalVisitas}</div>
+      </div>
+      <div class="metric-card">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px"><i class="ti ti-star"></i> Média geral</div>
+        <div style="font-size:24px;font-weight:600">${mediaGeral!==null?mediaGeral.toFixed(1):'—'}</div>
+      </div>
+      <div class="metric-card">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px"><i class="ti ti-alert-triangle"></i> Críticas</div>
+        <div style="font-size:24px;font-weight:600;color:${criticas>0?'var(--red)':'var(--green)'}">${criticas}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em">Obras — registrar nova visita</h2>
+      <span style="font-size:11px;color:var(--text3)"><i class="ti ti-clock"></i> ${agora()}</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${OBRAS.map(o => {
+        const ult = ultimaVisitaPorObra(o.id);
+        const nota = ult ? calcNotaAv(ult.avaliacao||{}) : null;
+        const st = statusNota(nota);
+        const qtdVisitas = estado.visitas.filter(v=>v.obraId===o.id).length;
+        return `
+        <div class="obra-item ${st}" onclick="novaVisita(${o.id})">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+                <span style="font-size:14px;font-weight:600">${o.nome}</span>
+                ${badgeStatus(st)}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <span class="chip"><i class="ti ti-map-pin" style="font-size:10px"></i> ${o.cidade}</span>
+                <span class="chip"><i class="ti ti-user" style="font-size:10px"></i> ${o.almox}</span>
+                <span class="chip"><i class="ti ti-calendar-check" style="font-size:10px"></i> ${qtdVisitas} visita${qtdVisitas!==1?'s':''}</span>
+                ${ult ? `<span class="chip"><i class="ti ti-clock" style="font-size:10px"></i> Última: ${formatarData(ult.data)}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              ${nota!==null?`<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:${st==='ok'?'var(--green)':st==='alerta'?'var(--amber)':'var(--red)'}">${nota.toFixed(1)}</div><div style="font-size:10px;color:var(--text3)">/5</div></div>`:''}
+              <i class="ti ti-plus" style="font-size:18px;color:var(--laranja)"></i>
+            </div>
+          </div>
+          ${nota!==null?`<div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:${(nota/5)*100}%;background:${st==='ok'?'#63C520':st==='alerta'?'#EF9F27':'#E24B4A'}"></div></div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ── NOVA VISITA ───────────────────────────────────────────────────────────────
+function novaVisita(obraId) {
+  const id = gerarId();
+  const data = dataISO();
+  const visita = {
+    id,
+    obraId,
+    data,
+    diaSemana: diaSemanaDeISO(data),
+    avaliacao: {},
+    obs: '',
+    aiAnalise: '',
+    qtdFotos: 0,
+    avaliador: estado.user.nome,
+    criadoEm: agora(),
+  };
+  estado.visitas.unshift(visita);
+  estado.fotos[id] = [];
+  estado.visitaAtiva = id;
+  estado.obraAtiva = obraId;
+  estado.tela = 'visita';
+  salvarEstado();
+  render();
+}
+
+function abrirVisita(visitaId) {
+  const v = estado.visitas.find(x => x.id === visitaId);
+  if (!v) return;
+  estado.visitaAtiva = visitaId;
+  estado.obraAtiva = v.obraId;
+  if (!estado.fotos[visitaId]) estado.fotos[visitaId] = [];
+  estado.tela = 'visita';
+  render();
+}
+
+// ── TELA VISITA ───────────────────────────────────────────────────────────────
+function renderVisita(app) {
+  const visita = estado.visitas.find(v => v.id === estado.visitaAtiva);
+  const obra = OBRAS.find(o => o.id === visita.obraId);
+  const nota = calcNotaAv(visita.avaliacao || {});
+  const st = statusNota(nota);
+  const fotos = estado.fotos[visita.id] || [];
+
+  app.innerHTML = `
+  <div class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap">
+      <button class="btn" onclick="voltarDash()"><i class="ti ti-arrow-left"></i> Obras</button>
+      <div style="flex:1;min-width:0">
+        <h1 style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${obra.nome}</h1>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px">
+          <span style="font-size:12px;color:var(--laranja);font-weight:600"><i class="ti ti-calendar"></i> ${visita.diaSemana}, ${formatarData(visita.data)}</span>
+          <span style="font-size:12px;color:var(--text2)">· ${obra.almox}</span>
+        </div>
+      </div>
+      ${nota!==null?`<div style="text-align:center"><div style="font-size:20px;font-weight:700;color:${st==='ok'?'var(--green)':st==='alerta'?'var(--amber)':'var(--red)'}">${nota.toFixed(1)}<span style="font-size:12px;color:var(--text2)">/5</span></div></div>`:''}
+    </div>
+
+    <!-- Data editável -->
+    <div class="card" style="margin-bottom:1rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <i class="ti ti-calendar-event" style="color:var(--laranja);font-size:18px"></i>
+      <div style="flex:1;min-width:160px">
+        <label class="field-label" style="margin-bottom:4px">Data da visita</label>
+        <input type="date" id="data-visita" value="${visita.data}" onchange="atualizarDataVisita(this.value)" style="max-width:200px">
+      </div>
+      <span style="font-size:12px;color:var(--text2)" id="dia-semana-label">${visita.diaSemana}</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-aval" onclick="mostrarTab('aval')"><i class="ti ti-star"></i> Avaliação</button>
+      <button class="tab" id="tab-fotos" onclick="mostrarTab('fotos')"><i class="ti ti-photo"></i> Fotos <span id="fotos-count">(${fotos.length})</span></button>
+      <button class="tab" id="tab-relat" onclick="mostrarTab('relat')"><i class="ti ti-file-description"></i> Relatório</button>
+    </div>
+
+    <!-- AVALIAÇÃO -->
+    <div id="painel-aval">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem">
+        ${CRITERIOS.map(c => {
+          const val = (visita.avaliacao||{})[c] || 0;
+          return `
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:13px;font-weight:500">${c}</span>
+              <span style="font-size:12px;color:var(--text2)">${val ? val+'/5' : 'Não avaliado'}</span>
+            </div>
+            <div style="display:flex;gap:8px" id="stars-${c.replace(/\s/g,'_')}">
+              ${[1,2,3,4,5].map(n=>`<span class="star ${val>=n?'on':''}" onclick="setStar('${c}',${n})">${val>=n?'★':'☆'}</span>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <label class="field-label"><i class="ti ti-notes"></i> Observações da visita</label>
+        <textarea id="obs-texto" rows="4" placeholder="Descreva a situação do almoxarifado nesta visita...">${visita.obs||''}</textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem">
+        <button class="btn btn-primary" onclick="salvarVisita()"><i class="ti ti-device-floppy"></i> Salvar visita</button>
+        <button class="btn" onclick="analisarComIA()" id="btn-ia"><i class="ti ti-robot"></i> ${visita.aiAnalise?'Reanalisar com IA':'Analisar com IA'}</button>
+      </div>
+      <div id="ai-area">
+        ${visita.aiAnalise?`<div class="ai-box"><div class="ai-box-title"><i class="ti ti-robot"></i> Análise qualitativa — IA</div><p>${visita.aiAnalise.replace(/\n/g,'<br>')}</p></div>`:''}
+      </div>
+    </div>
+
+    <!-- FOTOS -->
+    <div id="painel-fotos" class="hidden">
+      <div class="photo-drop" onclick="document.getElementById('file-inp').click()" id="drop-zone">
+        <i class="ti ti-cloud-upload" style="font-size:36px;color:var(--text2)"></i>
+        <p style="font-size:13px;color:var(--text2);margin-top:10px;font-weight:500">Clique ou arraste para adicionar fotos</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:4px">JPG, PNG, WEBP</p>
+        <input type="file" id="file-inp" accept="image/*" multiple style="display:none" onchange="adicionarFotos(event)">
+      </div>
+      <div id="galeria">${renderGaleria(fotos, visita.id)}</div>
+    </div>
+
+    <!-- RELATÓRIO -->
+    <div id="painel-relat" class="hidden">${renderRelatorioVisita(visita, obra, nota, st)}</div>
+  </div>`;
+
+  // Drag & drop
+  const dz = document.getElementById('drop-zone');
+  if (dz) {
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor='var(--laranja)'; });
+    dz.addEventListener('dragleave', () => { dz.style.borderColor=''; });
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.style.borderColor=''; adicionarFotosArquivos(Array.from(e.dataTransfer.files)); });
+  }
+}
+
+function atualizarDataVisita(novaData) {
+  const visita = estado.visitas.find(v => v.id === estado.visitaAtiva);
+  if (!visita) return;
+  visita.data = novaData;
+  visita.diaSemana = diaSemanaDeISO(novaData);
+  const label = document.getElementById('dia-semana-label');
+  if (label) label.textContent = visita.diaSemana;
+  salvarEstado();
+}
+
+function renderGaleria(fotos, visitaId) {
+  if (!fotos.length) return '<p style="text-align:center;color:var(--text2);font-size:13px;padding:2rem 0">Nenhuma foto registrada nesta visita.</p>';
+  return `<div class="photo-grid">
+    ${fotos.map((f,i) => `
+    <div class="photo-item">
+      <img src="${f.url}" alt="${f.nome}" onclick="abrirFotoModal('${visitaId}',${i})" style="cursor:zoom-in">
+      <div class="photo-caption">${f.nome}</div>
+      <button class="photo-del" onclick="removerFoto('${visitaId}',${i})"><i class="ti ti-x"></i></button>
+    </div>`).join('')}
+  </div>`;
+}
+
+function abrirFotoModal(visitaId, idx) {
+  const fotos = estado.fotos[visitaId] || [];
+  const f = fotos[idx];
+  if (!f) return;
+
+  // Remove modal anterior se existir
+  document.getElementById('foto-modal')?.remove();
+
+  const total = fotos.length;
+  const modal = document.createElement('div');
+  modal.id = 'foto-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem';
+  modal.innerHTML = `
+    <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px">
+      <a href="${f.url}" download="${f.nome}" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;font-size:13px;text-decoration:none;border:0.5px solid rgba(255,255,255,.2)">
+        <i class="ti ti-download"></i> Baixar
+      </a>
+      <button onclick="document.getElementById('foto-modal').remove()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;font-size:13px;border:0.5px solid rgba(255,255,255,.2);cursor:pointer">
+        <i class="ti ti-x"></i> Fechar
+      </button>
+    </div>
+    <div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:12px">${idx+1} / ${total}</div>
+    <img id="modal-img" src="${f.url}" alt="${f.nome}" style="max-width:100%;max-height:80vh;border-radius:8px;object-fit:contain;display:block">
+    <div style="margin-top:10px;color:rgba(255,255,255,.7);font-size:12px;text-align:center">${f.nome}</div>
+    ${total > 1 ? `
+    <div style="display:flex;gap:12px;margin-top:14px">
+      <button onclick="abrirFotoModal('${visitaId}',${idx > 0 ? idx-1 : total-1})" style="padding:8px 20px;background:rgba(255,255,255,.12);color:#fff;border:0.5px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;font-size:13px"><i class="ti ti-chevron-left"></i> Anterior</button>
+      <button onclick="abrirFotoModal('${visitaId}',${idx < total-1 ? idx+1 : 0})" style="padding:8px 20px;background:rgba(255,255,255,.12);color:#fff;border:0.5px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;font-size:13px">Próxima <i class="ti ti-chevron-right"></i></button>
+    </div>` : ''}
+  `;
+  // Fecha ao clicar fora da imagem
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+  // Navegação por teclado
+  modal._keyHandler = e => {
+    if (e.key === 'Escape') modal.remove();
+    if (e.key === 'ArrowRight' && total > 1) abrirFotoModal(visitaId, idx < total-1 ? idx+1 : 0);
+    if (e.key === 'ArrowLeft' && total > 1) abrirFotoModal(visitaId, idx > 0 ? idx-1 : total-1);
+  };
+  document.addEventListener('keydown', modal._keyHandler);
+  modal.addEventListener('remove', () => document.removeEventListener('keydown', modal._keyHandler));
+  document.body.appendChild(modal);
+}
+
+function renderRelatorioVisita(visita, obra, nota, st) {
+  const av = visita.avaliacao || {};
+  const fotos = estado.fotos[visita.id] || [];
+  const avaliados = CRITERIOS.filter(c => av[c]);
+  return `
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h3 style="font-size:14px;font-weight:600">Relatório da Visita</h3>
+        <span style="font-size:11px;color:var(--text2)">${agora()}</span>
+      </div>
+      <table class="rel-table">
+        <tr><td style="color:var(--text2)">Obra</td><td style="font-weight:500">${obra.nome}</td></tr>
+        <tr><td style="color:var(--text2)">Data da visita</td><td style="font-weight:600;color:var(--laranja)">${visita.diaSemana}, ${formatarData(visita.data)}</td></tr>
+        <tr><td style="color:var(--text2)">Almoxarife</td><td>${obra.almox}</td></tr>
+        <tr><td style="color:var(--text2)">Avaliador</td><td>${visita.avaliador}</td></tr>
+        <tr><td style="color:var(--text2)">Nota geral</td><td style="font-weight:700;color:${st==='ok'?'var(--green)':st==='alerta'?'var(--amber)':'var(--red)'}">${nota!==null?nota.toFixed(1)+' / 5':'Não avaliado'}</td></tr>
+        <tr><td style="color:var(--text2)">Fotos</td><td>${fotos.length}</td></tr>
+        <tr><td style="color:var(--text2)">Status</td><td>${badgeStatus(st)}</td></tr>
+      </table>
+    </div>
+    ${avaliados.length?`
+    <div class="card">
+      <h3 style="font-size:13px;font-weight:600;margin-bottom:14px">Avaliação por critério</h3>
+      ${avaliados.map(c=>{const v=av[c];const cor=v>=4?'#63C520':v>=3?'#EF9F27':'#E24B4A';return `<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+          <span>${c}</span><span style="color:${cor};font-weight:600">${v}/5 ${'★'.repeat(v)}${'☆'.repeat(5-v)}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${v*20}%;background:${cor}"></div></div>
+      </div>`;}).join('')}
+    </div>`:''}
+    ${visita.obs?`<div class="card"><h3 style="font-size:13px;font-weight:600;margin-bottom:8px"><i class="ti ti-notes"></i> Observações</h3><p style="font-size:13px;line-height:1.65;color:var(--text2)">${visita.obs}</p></div>`:''}
+    ${visita.aiAnalise?`<div class="ai-box"><div class="ai-box-title"><i class="ti ti-robot"></i> Análise qualitativa — IA</div><p>${visita.aiAnalise.replace(/\n/g,'<br>')}</p></div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="exportarRelatorio('${visita.id}')" style="flex:1;justify-content:center"><i class="ti ti-download"></i> Exportar</button>
+      <button class="btn" onclick="copiarRelatorio('${visita.id}')" style="flex:1;justify-content:center"><i class="ti ti-copy"></i> Copiar</button>
+    </div>
+  </div>`;
+}
+
+// ── HISTÓRICO ─────────────────────────────────────────────────────────────────
+function renderHistorico(app) {
+  const filtro = estado.filtroHistorico;
+
+  app.innerHTML = `
+  <div class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap">
+      <button class="btn" onclick="voltarDash()"><i class="ti ti-arrow-left"></i> Dashboard</button>
+      <h1 style="font-size:16px;font-weight:600;flex:1">Histórico de visitas</h1>
+    </div>
+
+    <!-- Filtro de busca -->
+    <div style="margin-bottom:1rem;display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="busca-hist" placeholder="Buscar por obra, data ou almoxarife..." oninput="renderListaHistorico()" style="flex:1;min-width:0">
+    </div>
+
+    <!-- Toggles de visualização -->
+    <div class="tabs" style="margin-bottom:1rem">
+      <button class="tab ${filtro==='data'?'active':''}" onclick="estado.filtroHistorico='data';renderListaHistorico()"><i class="ti ti-calendar"></i> Por data</button>
+      <button class="tab ${filtro==='obra'?'active':''}" onclick="estado.filtroHistorico='obra';renderListaHistorico()"><i class="ti ti-building"></i> Por obra</button>
+    </div>
+
+    <div id="lista-historico"></div>
+  </div>`;
+
+  renderListaHistorico();
+}
+
+function renderListaHistorico() {
+  const busca = (document.getElementById('busca-hist')?.value || '').toLowerCase();
+  const filtro = estado.filtroHistorico;
+
+  // Atualiza tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.includes(filtro==='data'?'data':'obra'));
+  });
+
+  let visitas = [...estado.visitas].sort((a,b) => b.data.localeCompare(a.data));
+
+  if (busca) {
+    visitas = visitas.filter(v => {
+      const obra = OBRAS.find(o => o.id===v.obraId);
+      return (
+        (obra?.nome||'').toLowerCase().includes(busca) ||
+        (obra?.almox||'').toLowerCase().includes(busca) ||
+        formatarData(v.data).includes(busca) ||
+        v.diaSemana.toLowerCase().includes(busca) ||
+        mesAnoDeISO(v.data).toLowerCase().includes(busca)
+      );
+    });
+  }
+
+  const container = document.getElementById('lista-historico');
+  if (!container) return;
+
+  if (!visitas.length) {
+    container.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--text2)">
+      <i class="ti ti-calendar-off" style="font-size:36px;display:block;margin-bottom:1rem"></i>
+      ${busca ? 'Nenhuma visita encontrada para essa busca.' : 'Nenhuma visita registrada ainda.<br>Acesse uma obra no dashboard para registrar.'}
+    </div>`;
+    return;
+  }
+
+  if (filtro === 'data') {
+    container.innerHTML = renderHistoricoData(visitas);
+  } else {
+    container.innerHTML = renderHistoricoObra(visitas);
+  }
+}
+
+function renderHistoricoData(visitas) {
+  // Agrupa por mês/ano
+  const porMes = {};
+  visitas.forEach(v => {
+    const mes = mesAnoDeISO(v.data);
+    if (!porMes[mes]) porMes[mes] = [];
+    porMes[mes].push(v);
+  });
+
+  return Object.entries(porMes).map(([mes, vsMes]) => {
+    // Agrupa por semana dentro do mês
+    const porSemana = {};
+    vsMes.forEach(v => {
+      const d = new Date(v.data + 'T00:00:00');
+      const semana = Math.ceil(d.getDate() / 7);
+      const key = `Semana ${semana}`;
+      if (!porSemana[key]) porSemana[key] = [];
+      porSemana[key].push(v);
+    });
+
+    return `
+    <div style="margin-bottom:1.5rem">
+      <div class="mes-header"><i class="ti ti-calendar-month"></i> ${mes}</div>
+      ${Object.entries(porSemana).map(([sem, vsem]) => `
+        <div class="semana-label">${sem} — ${vsem.length} visita${vsem.length>1?'s':''}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
+          ${vsem.map(v => cartaoVisita(v)).join('')}
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderHistoricoObra(visitas) {
+  const porObra = {};
+  visitas.forEach(v => {
+    if (!porObra[v.obraId]) porObra[v.obraId] = [];
+    porObra[v.obraId].push(v);
+  });
+
+  return OBRAS.filter(o => porObra[o.id]).map(o => {
+    const vs = porObra[o.id];
+    return `
+    <div style="margin-bottom:1.5rem">
+      <div class="mes-header"><i class="ti ti-building"></i> ${o.nome}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:.75rem"><i class="ti ti-user"></i> ${o.almox} · ${vs.length} visita${vs.length>1?'s':''} registrada${vs.length>1?'s':''}</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${vs.map(v => cartaoVisita(v)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cartaoVisita(v) {
+  const obra = OBRAS.find(o => o.id===v.obraId);
+  const nota = calcNotaAv(v.avaliacao||{});
+  const st = statusNota(nota);
+  const qtdF = (estado.fotos[v.id]||[]).length;
+  return `
+  <div class="visita-card ${st}" onclick="abrirVisita('${v.id}')">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+          <span class="dia-badge">${v.diaSemana.slice(0,3).toUpperCase()}</span>
+          <span style="font-size:13px;font-weight:600">${formatarData(v.data)} — ${v.diaSemana}</span>
+          ${badgeStatus(st)}
+        </div>
+        ${estado.filtroHistorico==='data'?`<div style="font-size:12px;color:var(--text2);margin-top:2px"><i class="ti ti-building" style="font-size:11px"></i> ${obra?.nome||''}</div>`:''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <span class="chip"><i class="ti ti-photo" style="font-size:10px"></i> ${qtdF} foto${qtdF!==1?'s':''}</span>
+          <span class="chip"><i class="ti ti-user" style="font-size:10px"></i> ${v.avaliador}</span>
+          ${CRITERIOS.filter(c=>(v.avaliacao||{})[c]).length?`<span class="chip"><i class="ti ti-star" style="font-size:10px"></i> ${CRITERIOS.filter(c=>(v.avaliacao||{})[c]).length}/${CRITERIOS.length} critérios</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        ${nota!==null?`<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:${st==='ok'?'var(--green)':st==='alerta'?'var(--amber)':'var(--red)'}">${nota.toFixed(1)}</div><div style="font-size:10px;color:var(--text3)">/5</div></div>`:''}
+        <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3)"></i>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── AÇÕES ─────────────────────────────────────────────────────────────────────
+function mostrarTab(tab) {
+  ['aval','fotos','relat'].forEach(t => {
+    document.getElementById('painel-'+t).classList.toggle('hidden', t!==tab);
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='relat') {
+    const visita = estado.visitas.find(v => v.id===estado.visitaAtiva);
+    const obra = OBRAS.find(o => o.id===visita.obraId);
+    const nota = calcNotaAv(visita.avaliacao||{});
+    document.getElementById('painel-relat').innerHTML = renderRelatorioVisita(visita, obra, nota, statusNota(nota));
+  }
+}
+
+function setStar(criterio, valor) {
+  const visita = estado.visitas.find(v => v.id===estado.visitaAtiva);
+  if (!visita) return;
+  if (!visita.avaliacao) visita.avaliacao = {};
+  visita.avaliacao[criterio] = valor;
+  const key = criterio.replace(/\s/g,'_');
+  document.querySelectorAll(`#stars-${key} .star`).forEach((s,i) => {
+    s.classList.toggle('on', i<valor);
+    s.textContent = i<valor ? '★' : '☆';
+  });
+}
+
+function salvarVisita() {
+  const visita = estado.visitas.find(v => v.id===estado.visitaAtiva);
+  if (!visita) return;
+  visita.obs = document.getElementById('obs-texto')?.value || '';
+  visita.qtdFotos = (estado.fotos[visita.id]||[]).length;
+  salvarEstado();
+  notif('Visita salva com sucesso');
+}
+
+async function analisarComIA() {
+  const visita = estado.visitas.find(v => v.id===estado.visitaAtiva);
+  const obra = OBRAS.find(o => o.id===visita.obraId);
+  const av = visita.avaliacao || {};
+  const obs = visita.obs || document.getElementById('obs-texto')?.value || '';
+  const notas = CRITERIOS.map(c => `${c}: ${av[c]?av[c]+'/5':'não avaliado'}`).join(', ');
+  const apiKey = localStorage.getItem('gd_apikey') || ANTHROPIC_API_KEY;
+
+  if (!apiKey) { notif('Configure sua chave da API nas configurações', 'erro'); return; }
+
+  const btn = document.getElementById('btn-ia');
+  if (btn) { btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2"></i> Analisando...'; }
+  const aiArea = document.getElementById('ai-area');
+  if (aiArea) aiArea.innerHTML = `<div class="ai-box"><div class="ai-box-title"><i class="ti ti-robot"></i> Análise qualitativa — IA</div><p class="loading-dot">Analisando</p></div>`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1000,
+        messages: [{ role:'user', content:
+          `Você é especialista em gestão de almoxarifados de construção civil.\n\nVisita realizada em: ${visita.diaSemana}, ${formatarData(visita.data)}\nObra: "${obra.nome}" — Almoxarife: ${obra.almox}\nCritérios: ${notas}\nObservações: ${obs||'Nenhuma.'}\n\nFaça análise qualitativa objetiva em 4 parágrafos curtos:\n1. Diagnóstico geral\n2. Pontos críticos que exigem ação imediata\n3. Recomendações práticas\n4. Prazo para reavaliação\n\nSeja direto e técnico em português do Brasil.`
+        }]
+      })
+    });
+    const d = await r.json();
+    const texto = d.content?.[0]?.text || 'Não foi possível gerar a análise.';
+    visita.aiAnalise = texto;
+    salvarEstado();
+    if (aiArea) aiArea.innerHTML = `<div class="ai-box"><div class="ai-box-title"><i class="ti ti-robot"></i> Análise qualitativa — IA</div><p>${texto.replace(/\n/g,'<br>')}</p></div>`;
+    if (btn) { btn.disabled=false; btn.innerHTML='<i class="ti ti-robot"></i> Reanalisar com IA'; }
+  } catch(e) {
+    if (aiArea) aiArea.innerHTML = `<div class="ai-box"><div class="ai-box-title" style="color:var(--red)"><i class="ti ti-alert-circle"></i> Erro</div><p>Não foi possível conectar à IA.</p></div>`;
+    if (btn) { btn.disabled=false; btn.innerHTML='<i class="ti ti-robot"></i> Tentar novamente'; }
+  }
+}
+
+function adicionarFotos(event) { adicionarFotosArquivos(Array.from(event.target.files)); event.target.value=''; }
+
+function adicionarFotosArquivos(files) {
+  const visitaId = estado.visitaAtiva;
+  if (!visitaId) { notif('Nenhuma visita ativa', 'erro'); return; }
+  if (!estado.fotos[visitaId]) estado.fotos[visitaId] = [];
+  const imgs = Array.from(files).filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) { notif('Selecione arquivos de imagem (JPG, PNG, WEBP)', 'erro'); return; }
+
+  let done = 0;
+  const total = imgs.length;
+
+  function finalizar() {
+    done++;
+    if (done < total) return;
+    const visita = estado.visitas.find(v => v.id === visitaId);
+    if (visita) visita.qtdFotos = estado.fotos[visitaId].length;
+    salvarFotosDB(visitaId, estado.fotos[visitaId]);
+    salvarEstado();
+    const g = document.getElementById('galeria');
+    if (g) g.innerHTML = renderGaleria(estado.fotos[visitaId], visitaId);
+    const c = document.getElementById('fotos-count');
+    if (c) c.textContent = `(${estado.fotos[visitaId].length})`;
+    notif(`${total} foto${total > 1 ? 's' : ''} adicionada${total > 1 ? 's' : ''}`);
+  }
+
+  imgs.forEach(f => {
+    const reader = new FileReader();
+    reader.onerror = () => { notif('Erro ao ler: ' + f.name, 'erro'); finalizar(); };
+    reader.onload = ev => {
+      const dataUrl = ev.target.result;
+      const img = new Image();
+      img.onerror = () => {
+        estado.fotos[visitaId].push({ url: dataUrl, nome: f.name, data: agora() });
+        finalizar();
+      };
+      img.onload = () => {
+        try {
+          const MAX = 1200;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX) {
+            if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+            else { w = Math.round(w * MAX / h); h = MAX; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const url = canvas.toDataURL('image/jpeg', 0.82);
+          estado.fotos[visitaId].push({ url, nome: f.name, data: agora() });
+        } catch(e) {
+          estado.fotos[visitaId].push({ url: dataUrl, nome: f.name, data: agora() });
+        }
+        finalizar();
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function removerFoto(visitaId, idx) {
+  if (!confirm('Remover esta foto?')) return;
+  estado.fotos[visitaId].splice(idx, 1);
+  const visita = estado.visitas.find(v=>v.id===visitaId);
+  if (visita) visita.qtdFotos = estado.fotos[visitaId].length;
+  salvarFotosDB(visitaId, estado.fotos[visitaId]);
+  salvarEstado();
+  const g=document.getElementById('galeria');
+  if(g) g.innerHTML=renderGaleria(estado.fotos[visitaId], visitaId);
+  const c=document.getElementById('fotos-count');
+  if(c) c.textContent=`(${estado.fotos[visitaId].length})`;
+  notif('Foto removida');
+}
+
+function copiarRelatorio(visitaId) {
+  const visita = estado.visitas.find(v=>v.id===visitaId);
+  const obra = OBRAS.find(o=>o.id===visita.obraId);
+  const nota = calcNotaAv(visita.avaliacao||{});
+  const st = statusNota(nota);
+  const av = visita.avaliacao||{};
+  const linhas = CRITERIOS.filter(c=>av[c]).map(c=>`  • ${c}: ${av[c]}/5 ${'★'.repeat(av[c])}`).join('\n');
+  const texto = [
+    '📦 RELATÓRIO DE VISITA — GRUPO DIAGONAL',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    `📅 Data: ${visita.diaSemana}, ${formatarData(visita.data)}`,
+    `🏗  Obra: ${obra.nome}`,
+    `📍 Cidade: ${obra.cidade}`,
+    `👤 Almoxarife: ${obra.almox}`,
+    `✅ Avaliador: ${visita.avaliador}`,
+    '',
+    `⭐ NOTA GERAL: ${nota!==null?nota.toFixed(1)+'/5':'Não avaliado'}`,
+    `📊 Status: ${st==='ok'?'Regular':st==='alerta'?'Atenção':st==='critico'?'Crítico':'Sem avaliação'}`,
+    linhas?'\nCRITÉRIOS:\n'+linhas:'',
+    visita.obs?'\n📝 OBSERVAÇÕES:\n'+visita.obs:'',
+    visita.aiAnalise?'\n🤖 ANÁLISE IA:\n'+visita.aiAnalise:'',
+    '\n─────────────────────────────',
+    'Gerado pelo Grupo Diagonal'
+  ].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(texto).then(()=>notif('Relatório copiado para a área de transferência'));
+}
+
+function exportarRelatorio(visitaId) {
+  const visita = estado.visitas.find(v=>v.id===visitaId);
+  const obra = OBRAS.find(o=>o.id===visita.obraId);
+  const nota = calcNotaAv(visita.avaliacao||{});
+  const st = statusNota(nota);
+  const av = visita.avaliacao||{};
+  const fotos = estado.fotos[visitaId]||[];
+  const linhas = CRITERIOS.filter(c=>av[c]).map(c=>`<tr><td>${c}</td><td style="color:${av[c]>=4?'#3B6D11':av[c]>=3?'#854F0B':'#A32D2D'};font-weight:600">${av[c]}/5 ${'★'.repeat(av[c])}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Visita ${formatarData(visita.data)} — ${obra.nome}</title>
+  <style>body{font-family:Arial,sans-serif;max-width:680px;margin:2rem auto;color:#1A1A18;line-height:1.6}h1{font-size:20px}h2{font-size:15px;margin:1.5rem 0 .75rem;color:#444}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:6px 8px;border-bottom:1px solid #eee}.nota{font-size:36px;font-weight:700;color:${st==='ok'?'#3B6D11':st==='alerta'?'#854F0B':'#A32D2D'}}.ai{background:#FEF3E2;border:1px solid #FAC775;border-radius:8px;padding:1rem;font-size:13px}.footer{margin-top:2rem;font-size:11px;color:#999;border-top:1px solid #eee;padding-top:.75rem}img{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid #eee}</style>
+  </head><body>
+  <h1>📦 Grupo Diagonal — Relatório de Visita</h1>
+  <p style="color:#D87309;font-weight:600">${visita.diaSemana}, ${formatarData(visita.data)}</p>
+  <p style="color:#666;font-size:13px">Gerado em ${agora()} por ${visita.avaliador}</p>
+  <table style="margin-top:1rem">
+    <tr><td><b>Obra</b></td><td>${obra.nome}</td></tr>
+    <tr><td><b>Cidade</b></td><td>${obra.cidade}</td></tr>
+    <tr><td><b>Almoxarife</b></td><td>${obra.almox}</td></tr>
+    <tr><td><b>Status</b></td><td>${st==='ok'?'Regular ✅':st==='alerta'?'Atenção ⚠️':st==='critico'?'Crítico 🔴':'Sem avaliação'}</td></tr>
+  </table>
+  ${nota!==null?`<p style="margin-top:1.5rem">Nota geral: <span class="nota">${nota.toFixed(1)}</span><span style="color:#999"> / 5</span></p>`:''}
+  ${linhas?`<h2>Avaliação por critério</h2><table>${linhas}</table>`:''}
+  ${visita.obs?`<h2>Observações</h2><p style="font-size:13px">${visita.obs}</p>`:''}
+  ${visita.aiAnalise?`<h2>Análise qualitativa — IA</h2><div class="ai">${visita.aiAnalise.replace(/\n/g,'<br>')}</div>`:''}
+  ${fotos.length?`<h2>Fotos (${fotos.length})</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${fotos.map(f=>`<div><img src="${f.url}" alt="${f.nome}"><p style="font-size:10px;margin:2px 0;color:#888">${f.nome}</p></div>`).join('')}</div>`:''}
+  <div class="footer">Grupo Diagonal · Monitoramento de Almoxarifados</div>
+  </body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download = `GrupoDiagonal_${obra.nome.replace(/[^a-z0-9]/gi,'_')}_${visita.data}.html`;
+  a.click();
+  notif('Relatório exportado');
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+function renderConfig(app) {
+  app.innerHTML = `
+  <div class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.5rem">
+      <button class="btn" onclick="voltarDash()"><i class="ti ti-arrow-left"></i> Dashboard</button>
+      <h1 style="font-size:16px;font-weight:600">Configurações</h1>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <h2 style="font-size:14px;font-weight:600;margin-bottom:12px"><i class="ti ti-robot"></i> API de Inteligência Artificial</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Insira sua chave da API Anthropic para habilitar a análise com IA. Obtenha em <a href="https://console.anthropic.com" target="_blank" style="color:var(--laranja)">console.anthropic.com</a>.</p>
+        <label class="field-label">Chave da API (sk-ant-...)</label>
+        <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." value="${localStorage.getItem('gd_apikey')||''}">
+        <button class="btn btn-primary" onclick="salvarApiKey()" style="margin-top:10px"><i class="ti ti-device-floppy"></i> Salvar chave</button>
+      </div>
+      <div class="card">
+        <h2 style="font-size:14px;font-weight:600;margin-bottom:12px"><i class="ti ti-building"></i> Gerenciar obras</h2>
+        <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:14px">
+          ${OBRAS.map(o=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border)">
+            <div style="flex:1;font-size:13px">${o.nome} <span style="color:var(--text2);font-size:11px">· ${o.almox}</span></div>
+            <button class="btn" onclick="removerObra(${o.id})" style="padding:4px 10px;font-size:12px"><i class="ti ti-trash" style="color:var(--red)"></i></button>
+          </div>`).join('')}
+        </div>
+        <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">Adicionar nova obra</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input type="text" id="nova-nome" placeholder="Nome da obra">
+          <input type="text" id="nova-cidade" placeholder="Cidade">
+          <input type="text" id="nova-almox" placeholder="Almoxarife responsável">
+          <button class="btn btn-primary" onclick="adicionarObra()"><i class="ti ti-plus"></i> Adicionar obra</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:14px;font-weight:600;margin-bottom:10px"><i class="ti ti-trash"></i> Dados</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Apaga todas as visitas, fotos e análises salvas.</p>
+        <button class="btn" onclick="limparDados()" style="background:var(--red-bg);border-color:var(--red);color:var(--red)"><i class="ti ti-trash"></i> Limpar todos os dados</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function salvarApiKey() {
+  localStorage.setItem('gd_apikey', document.getElementById('api-key-input').value.trim());
+  notif('Chave salva com sucesso');
+}
+
+function adicionarObra() {
+  const nome=document.getElementById('nova-nome').value.trim();
+  const cidade=document.getElementById('nova-cidade').value.trim();
+  const almox=document.getElementById('nova-almox').value.trim();
+  if(!nome||!cidade||!almox){notif('Preencha todos os campos','erro');return;}
+  OBRAS.push({id:Math.max(...OBRAS.map(o=>o.id),0)+1,nome,cidade,almox});
+  salvarEstado();
+  notif('Obra adicionada');
+  renderConfig(document.getElementById('app'));
+}
+
+function removerObra(id) {
+  if(!confirm('Remover esta obra e todas as visitas?')) return;
+  const vsRemover = estado.visitas.filter(v=>v.obraId===id);
+  vsRemover.forEach(v => { deletarFotosDB(v.id); delete estado.fotos[v.id]; });
+  estado.visitas = estado.visitas.filter(v=>v.obraId!==id);
+  OBRAS = OBRAS.filter(o=>o.id!==id);
+  salvarEstado();
+  notif('Obra removida');
+  renderConfig(document.getElementById('app'));
+}
+
+function limparDados() {
+  if(!confirm('Tem certeza? Apagará TODAS as visitas e fotos.')) return;
+  estado.visitas.forEach(v=>deletarFotosDB(v.id));
+  estado.visitas=[];
+  estado.fotos={};
+  localStorage.removeItem('gd_v3');
+  notif('Dados limpos');
+}
+
+function voltarDash() { estado.tela='dashboard'; render(); }
+function logout() { estado.user=null; estado.tela='login'; render(); }
+</script>
+</body>
+</html>
